@@ -638,7 +638,7 @@ input, textarea, select { font: inherit; color: inherit; }
 /* ============ MODAL ============ */
 .modal {
   position: fixed; inset: 0; z-index: 120;
-  display: grid; place-items: center; padding: 24px 18px;
+  display: grid; place-items: center; padding: clamp(6px, 2.4vh, 24px) 18px;
 }
 .modal[hidden] { display: none; }
 .modal-backdrop {
@@ -648,7 +648,7 @@ input, textarea, select { font: inherit; color: inherit; }
 }
 .modal-dialog {
   position: relative; width: 100%; max-width: 520px;
-  max-height: min(calc(100vh - 32px), calc(100dvh - 32px));
+  max-height: min(calc(100vh - clamp(12px, 4.8vh, 48px)), calc(100dvh - clamp(12px, 4.8vh, 48px)));
   display: flex; flex-direction: column;
   background: #fff; border-radius: 22px;
   box-shadow: var(--shadow-xl);
@@ -666,16 +666,16 @@ input, textarea, select { font: inherit; color: inherit; }
 
 .modal-head {
   flex: none;
-  padding: 20px 30px 16px; background:
+  padding: clamp(10px, 2.2vh, 20px) clamp(16px, 4vw, 30px) clamp(8px, 1.7vh, 16px); background:
     radial-gradient(ellipse 70% 120% at 8% 0%, rgba(224, 188, 102, .14), transparent 60%),
     linear-gradient(180deg, var(--bg-tint), #fff);
   border-bottom: 1px solid var(--line-soft);
 }
-.modal-steps { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; padding-right: 40px; }
+.modal-steps { display: flex; align-items: center; gap: 9px; margin-bottom: clamp(4px, 1.1vh, 12px); padding-right: 40px; }
 .modal-step {
-  width: 27px; height: 27px; border-radius: 50%; flex: none;
+  width: clamp(20px, 3vh, 27px); height: clamp(20px, 3vh, 27px); border-radius: 50%; flex: none;
   display: grid; place-items: center;
-  font-family: var(--font-body); font-size: 12.6px; font-weight: 800;
+  font-family: var(--font-body); font-size: clamp(10px, 1.4vh, 12.6px); font-weight: 800;
   background: #fff; color: var(--muted); border: 1.5px solid var(--line);
   transition: background-color .25s ease, color .25s ease, border-color .25s ease, transform .25s ease;
 }
@@ -690,14 +690,14 @@ input, textarea, select { font: inherit; color: inherit; }
   transition: width .35s cubic-bezier(.22, 1, .36, 1);
 }
 .modal-kicker {
-  font-size: 11.8px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
-  color: var(--gold-600); margin: 0 0 8px; font-family: var(--font-body);
+  font-size: clamp(9.5px, 1.25vh, 11.8px); font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--gold-600); margin: 0 0 clamp(2px, .6vh, 8px); font-family: var(--font-body);
 }
-.modal-head h2 { font-size: 26px; margin-bottom: 5px; letter-spacing: -0.01em; font-weight: 600; }
-.modal-sub { font-size: 14.4px; color: var(--muted); margin: 0; }
+.modal-head h2 { font-size: clamp(17px, 2.6vh + .3rem, 26px); margin-bottom: clamp(1px, .4vh, 5px); letter-spacing: -0.01em; font-weight: 600; line-height: 1.15; }
+.modal-sub { font-size: clamp(11.5px, 1.6vh, 14.4px); color: var(--muted); margin: 0; line-height: 1.35; }
 
 .quote-form {
-  padding: 20px 30px 24px;
+  padding: clamp(9px, 2vh, 20px) clamp(16px, 4vw, 30px) clamp(10px, 2.4vh, 24px);
   overflow-y: auto; flex: 1 1 auto;
   scrollbar-width: thin;
   scrollbar-color: var(--gold-300) transparent;
@@ -713,16 +713,16 @@ input, textarea, select { font: inherit; color: inherit; }
 .form-step { animation: stepIn .3s ease both; }
 .form-step[hidden] { display: none; }
 
-.field-group { border: 0; padding: 0; margin: 0 0 16px; }
+.field-group { border: 0; padding: 0; margin: 0 0 clamp(7px, 1.6vh, 16px); }
 .field-group legend { padding: 0; }
-.field-group .field-label { margin-bottom: 9px; }
+.field-group .field-label { margin-bottom: clamp(5px, 1vh, 9px); }
 .field-label {
-  display: block; font-family: var(--font-body); font-size: 13px; font-weight: 700;
+  display: block; font-family: var(--font-body); font-size: clamp(11px, 1.45vh, 13px); font-weight: 700;
   color: var(--ink); margin-bottom: 6px; letter-spacing: -0.01em;
 }
 .field-label small { font-weight: 500; color: var(--muted); }
 
-.choice-grid { display: grid; gap: 8px; }
+.choice-grid { display: grid; gap: clamp(4px, .9vh, 8px); }
 .choice-grid-2 { grid-template-columns: repeat(2, 1fr); }
 .choice-grid-3 { grid-template-columns: repeat(3, 1fr); }
 .choice { position: relative; display: block; cursor: pointer; }
@@ -731,10 +731,10 @@ input, textarea, select { font: inherit; color: inherit; }
 }
 .choice span {
   display: flex; align-items: center; justify-content: center; text-align: center;
-  min-height: 42px; padding: 8px 8px;
+  min-height: clamp(30px, 4.9vh, 42px); padding: clamp(3px, .9vh, 8px) 8px;
   border: 1.5px solid var(--line); border-radius: 11px;
-  background: #fff; font-family: var(--font-body); font-size: 13.5px; font-weight: 600;
-  color: var(--body); line-height: 1.25;
+  background: #fff; font-family: var(--font-body); font-size: clamp(11px, 1.5vh, 13.5px); font-weight: 600;
+  color: var(--body); line-height: 1.2;
   transition: border-color .18s ease, background-color .18s ease, color .18s ease, box-shadow .18s ease;
 }
 .choice:hover span { border-color: var(--gold-400); background: var(--gold-50); }
@@ -748,13 +748,13 @@ input, textarea, select { font: inherit; color: inherit; }
 }
 .choice { position: relative; }
 
-.field { display: block; margin-bottom: 13px; }
+.field { display: block; margin-bottom: clamp(6px, 1.35vh, 13px); }
 .field input, .field textarea {
   width: 100%; border: 1.5px solid var(--line); border-radius: 11px;
-  padding: 11px 14px; background: #fff; font-size: 15px;
+  padding: clamp(6px, 1.15vh, 11px) 14px; background: #fff; font-size: clamp(12.5px, 1.65vh, 15px);
   transition: border-color .18s ease, box-shadow .18s ease;
 }
-.field textarea { resize: vertical; min-height: 52px; }
+.field textarea { resize: vertical; min-height: clamp(38px, 6vh, 52px); }
 .field input::placeholder, .field textarea::placeholder { color: #9aa5b6; }
 .field input:focus, .field textarea:focus {
   outline: none; border-color: var(--gold-400);
@@ -769,7 +769,8 @@ input, textarea, select { font: inherit; color: inherit; }
 .field-error.is-visible { display: block; }
 .field-group .field-error { margin-top: 9px; }
 
-.form-actions { display: flex; gap: 11px; margin-top: 4px; }
+.form-actions { display: flex; gap: 11px; margin-top: clamp(2px, .5vh, 4px); }
+.form-actions .btn, .form-step .btn-lg { padding: clamp(8px, 1.5vh, 16px) 28px; font-size: clamp(13px, 1.7vh, 16px); }
 .form-actions .btn-primary { flex: 1; }
 /* Back button lives on a white modal — the dark-hero ghost style was invisible here */
 .form-actions .btn-ghost {
@@ -780,7 +781,8 @@ input, textarea, select { font: inherit; color: inherit; }
 .form-actions .btn-ghost:hover { background: var(--bg-alt); border-color: var(--gold-400); color: var(--ink); }
 .form-actions .btn-ghost svg { color: var(--gold-600); }
 .form-fineprint {
-  font-size: 11.6px; color: var(--muted); text-align: center; margin: 10px 0 0; line-height: 1.45;
+  font-size: clamp(10px, 1.25vh, 11.6px); color: var(--muted); text-align: center;
+  margin: clamp(4px, 1vh, 10px) 0 0; line-height: 1.35;
 }
 
 .form-success { text-align: center; padding: 6px 0 0; }
@@ -821,18 +823,23 @@ input, textarea, select { font: inherit; color: inherit; }
   .footer-grid { grid-template-columns: 1fr 1fr; gap: 36px; }
 }
 
-@media (max-height: 820px) {
-  .modal-dialog { max-height: calc(100vh - 20px); }
-  .modal-head { padding: 15px 26px 12px; }
-  .modal-steps { margin-bottom: 9px; }
-  .modal-head h2 { font-size: 22px; }
-  .modal-sub { font-size: 13px; }
-  .quote-form { padding: 14px 26px 16px; }
-  .field { margin-bottom: 9px; }
-  .field-label { margin-bottom: 5px; }
-  .field input, .field textarea { padding: 9px 12px; }
-  .field textarea { min-height: 46px; }
-  .field-group { margin-bottom: 13px; }
+/* Short windows: the vh-based clamp()s above already shrink everything.
+   Only trim the decorative extras so the form itself never needs scrolling. */
+@media (max-height: 740px) {
+  .field { margin-bottom: 7px; }
+  .field-group { margin-bottom: 9px; }
+  .form-actions .btn, .form-step .btn-lg { padding-top: 9px; padding-bottom: 9px; }
+  .form-fineprint { margin-top: 3px; }
+  .choice span { min-height: clamp(28px, 4.4vh, 38px); }
+}
+@media (max-height: 660px) {
+  .modal-steps { display: none; }        /* progress dots are redundant with the kicker */
+  .modal-sub { display: none; }          /* the kicker + h2 carry the message */
+  .form-actions .btn, .form-step .btn-lg { padding-top: 9px; padding-bottom: 9px; }
+}
+@media (max-height: 620px) {
+  .modal-kicker { display: none; }
+  .form-fineprint { display: none; }
 }
 
 @media (max-width: 860px) {
@@ -849,7 +856,17 @@ input, textarea, select { font: inherit; color: inherit; }
   .container { padding: 0 18px; }
   .header-actions .phone-link, .header-actions .btn { display: none; }
   .service-grid { grid-template-columns: 1fr; }
-  .hero-badge { left: 12px; right: 12px; bottom: 12px; padding: 11px 13px; }
+  /* Pin to one edge only. The base rule sets top:14px; leaving it in place while
+     also setting `bottom` stretched the badge over the whole photo (~84% covered). */
+  .hero-badge {
+    top: auto; left: 10px; right: auto; bottom: 10px;
+    padding: 7px 11px 7px 9px; gap: 8px; border-radius: 10px;
+    background: rgba(20, 22, 28, .88); backdrop-filter: blur(10px);
+  }
+  .hero-badge strong { font-size: 12px; }
+  .hero-badge small { font-size: 10.5px; }
+  .badge-icon { width: 27px; height: 27px; border-radius: 7px; }
+  .badge-icon svg { width: 16px; height: 16px; }
   .hero-stat-card {
     position: static; margin: -34px auto 0; width: fit-content; max-width: 92%;
     padding: 14px 20px; gap: 16px; box-shadow: var(--shadow-md);
@@ -862,7 +879,8 @@ input, textarea, select { font: inherit; color: inherit; }
   .section-head { margin-bottom: 40px; }
   .modal { padding: 0; place-items: end stretch; }
   .modal-dialog {
-    max-width: none; max-height: 94vh; border-radius: 22px 22px 0 0;
+    max-width: none; max-height: min(94vh, calc(100dvh - 8px));
+    border-radius: 22px 22px 0 0;
     animation: slideUp .32s cubic-bezier(.22, 1, .36, 1) both;
   }
   .modal-head { border-radius: 22px 22px 0 0; padding: 22px 22px 18px; }
