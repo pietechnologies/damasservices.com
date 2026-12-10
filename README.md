@@ -11,7 +11,7 @@ index.html                       → the landing page (all sections, copy, SEO/s
 .github/workflows/pages.yml      → auto-deploy to GitHub Pages on push to main
 assets/css/styles.css            → design system + responsive layout
 assets/js/main.js                → 2-step form, modal, nav, scroll reveal, area search
-images/                          → 9 photos used across the page
+images/                          → 9 photos + brand logos (logo-mark.svg, logo-lockup.svg)
 ```
 
 No build step, no framework, no dependencies. Open `index.html` or deploy the folder to any static host (Netlify, Vercel, Cloudflare Pages, GitHub Pages, cPanel, S3).
