@@ -43,23 +43,27 @@ Clicking a service card's *Get a quote* pre-selects that service in step 1.
 
 ### When the form opens
 
-The quote popup appears from 15 buttons across the page, **and automatically once the visitor scrolls
-halfway down**. The auto-open is deliberately restrained:
+The quote popup appears from 15 buttons across the page, **and automatically 5–7 seconds after the
+page loads**. It does not depend on scrolling, so every visitor sees it regardless of how far they
+read.
+
+The delay is randomised inside the 5–7 second window so visitors don't all get the popup on the
+same beat. It is deliberately restrained:
 
 - fires **once** per page view — never again after being dismissed
-- waits **2 seconds** after load, so it never pounces on arrival
-- stays silent if the visitor already opened the form (clicked any CTA)
-- is disabled for `prefers-reduced-motion` users
+- never fires if the visitor already opened the form (clicked any CTA), so it can't double-open
+- never fires while the tab is in the background — the countdown restarts when they return
 - every CTA still works, so nothing depends on the popup
 
 Tune it in `assets/js/main.js`:
 
 ```js
-var AUTO_OPEN_AT = 0.5;   // 0.5 = 50% of the page; 0.35 = earlier
-var MIN_DELAY    = 2000;  // ms to wait after load before it may fire
+var AUTO_OPEN_MIN = 5000;   // 5 seconds, in milliseconds
+var AUTO_OPEN_MAX = 7000;   // 7 seconds
 ```
 
-Set `AUTO_OPEN_AT` above `1` (e.g. `2`) to disable the auto-open and rely on the buttons only.
+Set both to the same value for a fixed delay (e.g. `7000` / `7000`). To disable the auto-open
+entirely and rely on the buttons only, comment out the `schedule();` call in that block.
 
 ### Where do leads go?  (GitHub Pages = static hosting)
 
