@@ -120,6 +120,7 @@
   var modalSub    = $('#modalSub');
   var lastFocus   = null;
   var hasEngaged  = false;   // set once the form is opened or a lead is sent
+  var wasDismissed = false;  // visitor closed it on purpose — don't nag
   /* Where leads go on a static host (GitHub Pages can't run server code).
      - window.DAMA_QUOTE_ENDPOINT: a Formspree/Basin/Zapier/Apps Script URL (best: silent + unlimited shape)
      - window.DAMA_QUOTE_EMAIL:    fallback — opens the visitor's mail app pre-filled with the lead
@@ -191,6 +192,7 @@
   }
 
   function closeModal() {
+    wasDismissed = true;
     modal.hidden = true;
     document.body.classList.remove('modal-open');
     if (lastFocus && typeof lastFocus.focus === 'function') {
@@ -419,43 +421,55 @@
       });
   });
 
-  /* ---------- Auto-open the quote form at 50% scroll ---------- */
+  /* ---------- Auto-open the quote form after 5-7 seconds ---------- */
   (function () {
-    var AUTO_OPEN_AT = 0.5;      // 50% of the way down the page
-    var MIN_DELAY    = 2000;     // don't pounce the instant the page loads
-    var fired = false;
-    var armedAt = Date.now() + MIN_DELAY;
-    var prefersReducedMO = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var AUTO_OPEN_MIN = 5000;   // seconds -> milliseconds
+    var AUTO_OPEN_MAX = 7000;
 
-    function scrollProgress() {
-      var doc = document.documentElement;
-      var scrollable = (doc.scrollHeight || document.body.scrollHeight) - window.innerHeight;
-      if (scrollable <= 0) return 0;             // short page / very tall screen
-      return (window.scrollY || doc.scrollTop || 0) / scrollable;
+    var timer     = null;       // pending timeout id
+    var autoOpened = false;     // already fired on this page load
+
+    function canOpen() {
+      return !autoOpened && !wasDismissed && !hasEngaged && modal.hidden;
     }
 
-    function maybeOpen() {
-      if (fired || hasEngaged || !modal.hidden) return;   // already open or already engaged
-      if (Date.now() < armedAt) return;                   // respect the delay
-      if (scrollProgress() < AUTO_OPEN_AT) return;
-      fired = true;
-      window.removeEventListener('scroll', onScroll);
+    function fire() {
+      timer = null;
+      if (!canOpen()) return;
+      autoOpened = true;
       openModal();
     }
 
-    var ticking = false;
-    function onScroll() {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(function () {
-        ticking = false;
-        maybeOpen();
-      });
+    function schedule() {
+      if (timer !== null || autoOpened || wasDismissed || hasEngaged) return;
+      if (document.hidden) return;                     // background tab: wait until it's seen
+      if (!modal.hidden) return;                       // already showing
+      // A random delay in the 5-7s window feels natural and avoids
+      // every visitor getting the popup on the exact same beat.
+      var delay = AUTO_OPEN_MIN + Math.random() * (AUTO_OPEN_MAX - AUTO_OPEN_MIN);
+      timer = window.setTimeout(fire, delay);
     }
 
-    if (prefersReducedMO) return;   // respect reduced-motion users; they still have every CTA
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    function cancel() {
+      if (timer !== null) { window.clearTimeout(timer); timer = null; }
+    }
+
+    schedule();
+
+    // If the visitor takes the initiative, drop our timer — no double-open.
+    document.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('[data-open-quote]')) cancel();
+    }, true);
+
+    // Don't fire while the tab is in the background: the visitor would come
+    // back to a modal they never saw appear. Restart the countdown instead.
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        cancel();
+      } else if (!autoOpened && !wasDismissed && modal.hidden) {
+        schedule();
+      }
+    });
   })();
 
   /* Clear step-1 errors as soon as a choice is made */
