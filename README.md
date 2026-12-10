@@ -5,10 +5,13 @@ A fast, single-page lead-capture landing page for **Dama's Services**, a commerc
 ## Files
 
 ```
-index.html            → the landing page (all sections, copy, SEO/schema)
-assets/css/styles.css → design system + responsive layout
-assets/js/main.js     → 2-step form, modal, nav, scroll reveal, area search
-images/               → 9 photos used across the page
+index.html                       → the landing page (all sections, copy, SEO/schema)
+404.html                         → custom not-found page (GitHub Pages serves it automatically)
+.nojekyll                        → skips Jekyll processing on GitHub Pages
+.github/workflows/pages.yml      → auto-deploy to GitHub Pages on push to main
+assets/css/styles.css            → design system + responsive layout
+assets/js/main.js                → 2-step form, modal, nav, scroll reveal, area search
+images/                          → 9 photos used across the page
 ```
 
 No build step, no framework, no dependencies. Open `index.html` or deploy the folder to any static host (Netlify, Vercel, Cloudflare Pages, GitHub Pages, cPanel, S3).
@@ -38,18 +41,43 @@ Extras: progress bar and step dots, back button preserves answers, Escape/backdr
 
 Clicking a service card's *Get a quote* pre-selects that service in step 1.
 
-### Where do leads go?
+### Where do leads go?  (GitHub Pages = static hosting)
 
-Out of the box the form **validates, formats, and confirms** — and stores each submission in `localStorage` under `damaQuotes` (last 50, so nothing is lost during testing). **It does not email you yet.**
-
-To connect a real inbox/CRM, set the endpoint **before** `main.js` loads:
+GitHub Pages serves files only — it cannot run PHP, Node, or email code. So the form has two ways to get a
+lead to you, both configured in one block near the bottom of `index.html`:
 
 ```html
-<script>window.DAMA_QUOTE_ENDPOINT = 'https://your-form-endpoint.example.com/leads';</script>
+<script>
+  window.DAMA_QUOTE_ENDPOINT = "";   // Option A — form service URL
+  window.DAMA_QUOTE_EMAIL    = "";   // Option B — your inbox
+</script>
 <script src="assets/js/main.js"></script>
 ```
 
-The payload is JSON:
+**Option A — form endpoint (recommended).** Free tiers on Formspree, Basin, or Web3Forms accept a plain
+`POST` of JSON and email you the lead instantly, with no mail app involved:
+
+```html
+<script>window.DAMA_QUOTE_ENDPOINT = "https://formspree.io/f/YOUR_ID";</script>
+```
+
+Also works with a Zapier "Catch Hook", Make webhook, Google Apps Script Web App, or HubSpot forms API.
+
+**Option B — email fallback.** Set your inbox and submitting opens the visitor's mail app with every
+answer pre-filled, addressed to you:
+
+```html
+<script>window.DAMA_QUOTE_EMAIL = "quotes@damasservices.com";</script>
+```
+
+No backend, no signup, works today. Trade-off: it relies on the visitor having a mail app configured.
+
+**If an endpoint is set and fails** (offline, service down), the form automatically falls back to the
+mailto draft so the lead is never lost. With **neither** set, the form still validates and shows the
+success screen, and stores submissions in `localStorage` under `damaQuotes` — fine for demoing the
+flow, **not** a way to receive real leads.
+
+The JSON payload:
 
 ```json
 {
@@ -61,19 +89,57 @@ The payload is JSON:
   "zip": "60521",
   "notes": "12,000 sq ft, after 6pm",
   "source": "Landing page — 2-step quote",
-  "page": "https://www.damasservices.com/",
+  "page": "https://pietechnologies.github.io/damasservices.com/",
   "submittedAt": "2026-12-10T18:22:04.000Z"
 }
 ```
 
-Works with Formspree, Basin, Zapier catches, Make, a Google Apps Script Web App, HubSpot forms API, or your own server. On network failure the form shows a call-us message and keeps the lead locally.
+## Deploying to GitHub Pages
+
+This repo is a **project page**, so the live URL is:
+
+```
+https://pietechnologies.github.io/damasservices.com/
+```
+
+The site is plain static files at the repo root — no build step. Everything is wired for that subpath:
+all asset links are relative (`assets/…`, `images/…`), and `.nojekyll` stops GitHub's Jekyll processor from
+touching the files.
+
+### One-time setup
+
+1. Merge this branch into `main` (Pages publishes from `main`).
+2. On GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. Push to `main` — `.github/workflows/pages.yml` publishes the site automatically.
+4. First deploy takes ~1 minute; the URL appears in the Actions run and under Settings → Pages.
+
+If you'd rather not use Actions: choose **Source: Deploy from a branch → `main` / `root`** instead.
+Both work; the workflow just makes deploys explicit.
+
+### Custom domain later
+
+When you point `damasservices.com` at GitHub Pages:
+
+1. **Settings → Pages → Custom domain** → `www.damasservices.com` and let it add the `CNAME` file.
+2. At your DNS provider, add `www CNAME pietechnologies.github.io` and four `A` records on the apex
+   pointing to `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`.
+3. Tick **Enforce HTTPS** once the certificate is issued.
+4. Then update `<link rel="canonical">`, `og:url`, and the schema `url`/`image` in `index.html` from the
+   `github.io` address to `https://www.damasservices.com/`.
+
+### Pages-specific notes
+
+- `404.html` is served automatically for any unknown path.
+- Assets are case-sensitive on Pages (`Images/Hero.jpg` ≠ `images/hero.jpg`) — keep filenames lowercase.
+- Pages has a soft 1 GB site limit and 100 GB/month bandwidth; this site is ~1.8 MB.
+- Pages is public on a free plan; the repo can stay private only on paid plans.
 
 ## Before going live — quick checklist
 
-- [ ] Set `window.DAMA_QUOTE_ENDPOINT` to a real form endpoint
+- [ ] Set `window.DAMA_QUOTE_ENDPOINT` (or `window.DAMA_QUOTE_EMAIL`) so leads reach you
 - [ ] Confirm the phone number `(774) 301-6916` is the one you want on the page
 - [ ] Swap the generated photos in `images/` for real job photos when available (keep the same filenames)
-- [ ] Update `og:image` / `canonical` if the page lives on a path instead of the domain root
+- [ ] Move `canonical` / `og:url` off the github.io URL once the custom domain is live
 - [ ] Add a privacy policy link if you collect leads (legally expected in IL)
 
 ## Editing notes
@@ -88,5 +154,6 @@ Works with Formspree, Basin, Zapier catches, Make, a Google Apps Script Web App,
 ## Verified
 
 - HTML structure balanced, no duplicate IDs
-- JS syntax clean; 15/15 behavior tests passing (modal flow, validation, phone/ZIP formatting, lead payload, area search)
-- All 44 service areas present and searchable
+- JS syntax clean; behavior tests passing for modal flow, validation, phone/ZIP formatting, lead payload, area search
+- All three lead-delivery paths tested: endpoint POST, email fallback, unconfigured
+- Renders and submits correctly from the `/damasservices.com/` subpath GitHub Pages uses

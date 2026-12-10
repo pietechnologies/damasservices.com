@@ -119,7 +119,12 @@
   var modalTitle  = $('#quoteTitle');
   var modalSub    = $('#modalSub');
   var lastFocus   = null;
-  var SUBMIT_ENDPOINT = window.DAMA_QUOTE_ENDPOINT || ''; // set to your CRM / form endpoint
+  /* Where leads go on a static host (GitHub Pages can't run server code).
+     - window.DAMA_QUOTE_ENDPOINT: a Formspree/Basin/Zapier/Apps Script URL (best: silent + unlimited shape)
+     - window.DAMA_QUOTE_EMAIL:    fallback — opens the visitor's mail app pre-filled with the lead
+     Both can be set; the endpoint is used when present. */
+  var SUBMIT_ENDPOINT = window.DAMA_QUOTE_ENDPOINT || '';
+  var QUOTE_EMAIL = window.DAMA_QUOTE_EMAIL || '';
 
   function setError(name, message) {
     var err = $('[data-error-for="' + name + '"]', form);
@@ -353,8 +358,36 @@
       }
     }
 
-    if (!SUBMIT_ENDPOINT) {
+    function buildMailto() {
+      var lines = [
+        'New cleaning quote request',
+        '',
+        'Service:   ' + (payload.service || '-'),
+        'Frequency: ' + (payload.frequency || '-'),
+        'Name:      ' + payload.name,
+        'Phone:     ' + payload.phone,
+        'Email:     ' + payload.email,
+        'ZIP:       ' + payload.zip,
+        'Notes:     ' + (payload.notes || '-'),
+        '',
+        'Sent from ' + payload.page
+      ];
+      return 'mailto:' + QUOTE_EMAIL +
+        '?subject=' + encodeURIComponent('New quote request — ' + payload.name + (payload.zip ? ' (' + payload.zip + ')' : '')) +
+        '&body=' + encodeURIComponent(lines.join('\n'));
+    }
+
+    /* Static hosting (GitHub Pages): no endpoint configured, so hand the lead to the visitor's mail app. */
+    if (!SUBMIT_ENDPOINT && !QUOTE_EMAIL) {
       window.setTimeout(finish, 550);
+      return;
+    }
+
+    if (!SUBMIT_ENDPOINT && QUOTE_EMAIL) {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = originalLabel;
+      window.location.href = buildMailto();
+      window.setTimeout(finish, 300);
       return;
     }
 
@@ -371,6 +404,12 @@
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.innerHTML = originalLabel;
+        }
+        /* Endpoint unreachable: fall back to email so the lead is never lost. */
+        if (QUOTE_EMAIL) {
+          window.location.href = buildMailto();
+          finish();
+          return;
         }
         setError('email', 'Something went wrong. Please call (774) 301-6916 and we’ll take your details.');
         var err = $('[data-error-for="email"]', form);
