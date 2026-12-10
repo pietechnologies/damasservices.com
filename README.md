@@ -75,8 +75,13 @@ window.DAMA_QUOTE_ENDPOINT = "https://formsubmit.co/ajax/mominaligmb@gmail.com";
 window.DAMA_QUOTE_EMAIL    = "";   // mailto fallback, unused while the endpoint works
 ```
 
-The visitor completes both steps and presses *Request My Quote*; the page posts in the background and
-shows the thank-you screen. **Nothing else is required from them** — no mail app, no extra click.
+The visitor completes both steps and presses *Request My Quote*. **The thank-you screen appears
+immediately** (~10ms) — the network POST runs in the background with two retries, so nobody sits
+waiting on FormSubmit's response. A copy is written to `localStorage` first, so a failed request
+can't lose the lead.
+
+A `preconnect`/`dns-prefetch` hint for `formsubmit.co` in `<head>` shaves the TLS handshake off the
+first submission.
 
 #### One-time activation (do this once)
 

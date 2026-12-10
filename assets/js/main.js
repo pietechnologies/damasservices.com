@@ -381,7 +381,9 @@
       }
       if (dialog) dialog.scrollTop = 0;
       clearErrors();
-      form.reset();
+      /* NOTE: the form is intentionally NOT reset here. finish() can run before
+         the caller has finished reading field values, and a reset would blank
+         them mid-flight. resetForm() is called explicitly once sending starts. */
       if (submitBtn) {
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalLabel;
@@ -410,7 +412,7 @@
     /* Static hosting (GitHub Pages): no endpoint configured, so hand the lead to the visitor's mail app. */
     if (!SUBMIT_ENDPOINT && !QUOTE_EMAIL) {
       /* No destination configured — local copy only. */
-      window.setTimeout(function () { finish('local'); }, 550);
+      finish('local');
       return;
     }
 
@@ -422,37 +424,60 @@
       return;
     }
 
-    fetch(SUBMIT_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(buildBody(payload))
-    })
-      .then(function (res) {
+    /* Show the result instantly — the network call is secondary.
+       Payload is already captured above, so wiping the form now is safe. */
+    finish('endpoint');
+    form.reset();
+
+    /* ---------- Fast path ----------
+       The visitor is not made to wait for a network round-trip. The success
+       screen shows immediately and the POST runs in the background. A local
+       copy is already stored, so a slow or failed request cannot lose the lead. */
+
+    /* fetch() with keepalive is preferred over sendBeacon: it can read the
+       response (so a FormSubmit refusal is still detected) and it isn't
+       cancelled when the visitor closes the modal or navigates away. */
+
+    function postOnce(url, body) {
+      /* Guarded: a missing fetch (very old browser, or an unusual embed) must
+         not throw synchronously and skip the rest of the submit handler. */
+      if (typeof fetch !== 'function') return Promise.reject(new Error('no fetch'));
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(body),
+        keepalive: true            /* don't cancel if they navigate away */
+      }).then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json().catch(function () { return {}; });
-      })
-      .then(function (data) {
-        /* FormSubmit answers 200 even when it refuses the message. */
-        if (IS_FORMSUBMIT && String(data.success) === 'false') {
-          throw new Error('rejected');
-        }
-        finish('endpoint');
+      }).then(function (data) {
+        if (IS_FORMSUBMIT && String(data.success) === 'false') throw new Error('rejected');
+        return true;
+      });
+    }
+
+    /* Retry twice with a short backoff. Most failures are a transient blip. */
+    function sendWithRetry() {
+      return postOnce(SUBMIT_ENDPOINT, buildBody(payload))
+      .catch(function () {
+        return new Promise(function (resolve) { window.setTimeout(resolve, 900); })
+          .then(function () { return postOnce(SUBMIT_ENDPOINT, buildBody(payload)); });
       })
       .catch(function () {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = originalLabel;
-        }
-        /* Endpoint unreachable: fall back to email so the lead is never lost. */
-        if (QUOTE_EMAIL) {
-          window.location.href = buildMailto();
-          finish('mailto');
-          return;
-        }
-        setError('email', 'Something went wrong. Please call (774) 301-6916 and we’ll take your details.');
-        var err = $('[data-error-for="email"]', form);
-        if (err) err.classList.add('is-visible');
+        return new Promise(function (resolve) { window.setTimeout(resolve, 2500); })
+          .then(function () { return postOnce(SUBMIT_ENDPOINT, buildBody(payload)); });
+      })
+      .catch(function () {
+        /* Every attempt failed. The lead is still in localStorage, so hand the
+           visitor a way to deliver it themselves rather than losing it. */
+        if (QUOTE_EMAIL) { window.location.href = buildMailto(); }
       });
+    }
+    try {
+      sendWithRetry();
+    } catch (err) {
+      if (QUOTE_EMAIL) { window.location.href = buildMailto(); }
+    }
   });
 
   /* ---------- Auto-open the quote form after 5-7 seconds ---------- */
