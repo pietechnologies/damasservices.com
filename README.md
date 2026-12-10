@@ -65,58 +65,44 @@ var AUTO_OPEN_MAX = 7000;   // 7 seconds
 Set both to the same value for a fixed delay (e.g. `7000` / `7000`). To disable the auto-open
 entirely and rely on the buttons only, comment out the `schedule();` call in that block.
 
-### Where do leads go?  (GitHub Pages = static hosting)
+### Where do leads go?
 
-GitHub Pages serves files only — it cannot run PHP, Node, or email code. So the form has two ways to get a
-lead to you, both configured in one block near the bottom of `index.html`:
+GitHub Pages is static hosting, so there is no server to receive a form post. The page currently
+uses **Option B (mailto)**, configured at the bottom of `index.html`:
 
-```html
-<script>
-  window.DAMA_QUOTE_ENDPOINT = "";   // Option A — form service URL
-  window.DAMA_QUOTE_EMAIL    = "";   // Option B — your inbox
-</script>
-<script src="assets/js/main.js"></script>
+```js
+window.DAMA_QUOTE_ENDPOINT = "";                          // not used yet
+window.DAMA_QUOTE_EMAIL    = "mominaligmb@gmail.com";     // leads are addressed here
 ```
 
-**Option A — form endpoint (recommended).** Free tiers on Formspree, Basin, or Web3Forms accept a plain
-`POST` of JSON and email you the lead instantly, with no mail app involved:
+**How it works:** the visitor completes both steps and presses *Request My Quote*. Their email app
+opens with the enquiry pre-filled (service, frequency, name, phone, email, ZIP, notes). **They press
+Send** and the lead arrives in the inbox above. The success screen tells them explicitly to press
+Send, because nothing is delivered until they do.
 
-```html
-<script>window.DAMA_QUOTE_ENDPOINT = "https://formspree.io/f/YOUR_ID";</script>
+**Fallback chain baked into `main.js`:** silent endpoint post → mailto → on-screen error with the
+phone number. A local copy is also written to `localStorage.damaQuotes` (last 50) as a safety net,
+though only on the visitor's own device.
+
+#### Upgrading to silent delivery (recommended, Option A)
+
+`mailto` depends on the visitor having a mail app configured — some phone browsers have none, and
+the lead is lost. A form endpoint fixes that by posting in the background:
+
+1. Create a free form at [formspree.io](https://formspree.io) (50 submissions/month free).
+2. Copy the form ID from `https://formspree.io/f/xxxxxxx`.
+3. Set it in `index.html`:
+
+```js
+window.DAMA_QUOTE_ENDPOINT = "https://formspree.io/f/xxxxxxx";
 ```
 
-Also works with a Zapier "Catch Hook", Make webhook, Google Apps Script Web App, or HubSpot forms API.
+That is the only change needed — the endpoint is preferred automatically and the success screen
+switches to "we'll be in touch" wording, since delivery no longer needs the visitor to press Send.
 
-**Option B — email fallback.** Set your inbox and submitting opens the visitor's mail app with every
-answer pre-filled, addressed to you:
+> **Note on the address:** `mominaligmb@gmail.com` is `gmail.com`, not `gamil.com`. The latter is a
+> real but unrelated domain that collects typo'd mail. Double-check before shipping.
 
-```html
-<script>window.DAMA_QUOTE_EMAIL = "quotes@damasservices.com";</script>
-```
-
-No backend, no signup, works today. Trade-off: it relies on the visitor having a mail app configured.
-
-**If an endpoint is set and fails** (offline, service down), the form automatically falls back to the
-mailto draft so the lead is never lost. With **neither** set, the form still validates and shows the
-success screen, and stores submissions in `localStorage` under `damaQuotes` — fine for demoing the
-flow, **not** a way to receive real leads.
-
-The JSON payload:
-
-```json
-{
-  "service": "Office Cleaning",
-  "frequency": "Weekly",
-  "name": "Jane Smith",
-  "phone": "(312) 555-0123",
-  "email": "jane@company.com",
-  "zip": "60521",
-  "notes": "12,000 sq ft, after 6pm",
-  "source": "Landing page — 2-step quote",
-  "page": "https://pietechnologies.github.io/damasservices.com/",
-  "submittedAt": "2026-12-10T18:22:04.000Z"
-}
-```
 
 ## Deploying to GitHub Pages
 

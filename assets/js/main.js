@@ -336,7 +336,7 @@
       submitBtn.textContent = 'Sending…';
     }
 
-    function finish() {
+    function finish(outcome) {
       step1.hidden = true;
       step2.hidden = true;
       successStep.hidden = false;
@@ -350,8 +350,16 @@
       modalSub.textContent = 'We’ll be in touch within one business day.';
       var msg = $('#successMsg');
       if (msg) {
-        msg.textContent = 'Thanks, ' + payload.name.split(' ')[0] +
-          ' — we’ll reach out shortly to schedule your free walkthrough. Need us sooner?';
+        var who = payload.name.split(' ')[0];
+        if (outcome === 'mailto') {
+          /* The lead is NOT delivered until they press Send in their mail app. */
+          msg.innerHTML = 'Thanks, ' + who + ' — your email app should have opened with the ' +
+            'details filled in. <strong>Press Send</strong> and it lands in our inbox.' +
+            ' Need us sooner?';
+        } else {
+          msg.textContent = 'Thanks, ' + who +
+            ' — we’ll reach out shortly to schedule your free walkthrough. Need us sooner?';
+        }
       }
       if (dialog) dialog.scrollTop = 0;
       clearErrors();
@@ -383,7 +391,8 @@
 
     /* Static hosting (GitHub Pages): no endpoint configured, so hand the lead to the visitor's mail app. */
     if (!SUBMIT_ENDPOINT && !QUOTE_EMAIL) {
-      window.setTimeout(finish, 550);
+      /* No destination configured — local copy only. */
+      window.setTimeout(function () { finish('local'); }, 550);
       return;
     }
 
@@ -391,7 +400,7 @@
       submitBtn.disabled = false;
       submitBtn.innerHTML = originalLabel;
       window.location.href = buildMailto();
-      window.setTimeout(finish, 300);
+      window.setTimeout(function () { finish('mailto'); }, 300);
       return;
     }
 
@@ -402,7 +411,7 @@
     })
       .then(function (res) {
         if (!res.ok) throw new Error('Request failed');
-        finish();
+        finish('endpoint');
       })
       .catch(function () {
         if (submitBtn) {
@@ -412,7 +421,7 @@
         /* Endpoint unreachable: fall back to email so the lead is never lost. */
         if (QUOTE_EMAIL) {
           window.location.href = buildMailto();
-          finish();
+          finish('mailto');
           return;
         }
         setError('email', 'Something went wrong. Please call (774) 301-6916 and we’ll take your details.');
