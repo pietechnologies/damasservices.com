@@ -127,6 +127,8 @@
      Both can be set; the endpoint is used when present. */
   var SUBMIT_ENDPOINT = window.DAMA_QUOTE_ENDPOINT || '';
   var QUOTE_EMAIL = window.DAMA_QUOTE_EMAIL || '';
+  /* FormSubmit needs extra meta fields in the body; Formspree & friends ignore them. */
+  var IS_FORMSUBMIT = /formsubmit\.co/i.test(SUBMIT_ENDPOINT);
 
   function setError(name, message) {
     var err = $('[data-error-for="' + name + '"]', form);
@@ -330,6 +332,22 @@
       localStorage.setItem('damaQuotes', JSON.stringify(stored.slice(-50)));
     } catch (err) { /* storage may be unavailable in private mode */ }
 
+    function buildBody(p) {
+      var body = {
+        name: p.name, email: p.email, phone: p.phone, zip: p.zip,
+        service: p.service, frequency: p.frequency, notes: p.notes,
+        page: p.page, submittedAt: p.submittedAt, source: p.source
+      };
+      if (IS_FORMSUBMIT) {
+        body._subject  = 'New quote request — ' + p.name + (p.zip ? ' (' + p.zip + ')' : '');
+        body._template = 'table';   // readable email layout
+        body._captcha  = 'false';   // no captcha page for AJAX
+        body._replyto  = p.email;   // hit Reply and you're talking to the customer
+        body._honey    = '';        // spam honeypot, must stay empty
+      }
+      return body;
+    }
+
     var originalLabel = submitBtn ? submitBtn.innerHTML : '';
     if (submitBtn) {
       submitBtn.disabled = true;
@@ -407,10 +425,17 @@
     fetch(SUBMIT_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(buildBody(payload))
     })
       .then(function (res) {
-        if (!res.ok) throw new Error('Request failed');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json().catch(function () { return {}; });
+      })
+      .then(function (data) {
+        /* FormSubmit answers 200 even when it refuses the message. */
+        if (IS_FORMSUBMIT && String(data.success) === 'false') {
+          throw new Error('rejected');
+        }
         finish('endpoint');
       })
       .catch(function () {

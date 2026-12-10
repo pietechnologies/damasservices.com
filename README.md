@@ -67,41 +67,49 @@ entirely and rely on the buttons only, comment out the `schedule();` call in tha
 
 ### Where do leads go?
 
-GitHub Pages is static hosting, so there is no server to receive a form post. The page currently
-uses **Option B (mailto)**, configured at the bottom of `index.html`:
+Leads are delivered by **[FormSubmit](https://formsubmit.co)** — free, no account required. Configured
+at the bottom of `index.html`:
 
 ```js
-window.DAMA_QUOTE_ENDPOINT = "";                          // not used yet
-window.DAMA_QUOTE_EMAIL    = "mominaligmb@gmail.com";     // leads are addressed here
+window.DAMA_QUOTE_ENDPOINT = "https://formsubmit.co/ajax/mominaligmb@gmail.com";
+window.DAMA_QUOTE_EMAIL    = "";   // mailto fallback, unused while the endpoint works
 ```
 
-**How it works:** the visitor completes both steps and presses *Request My Quote*. Their email app
-opens with the enquiry pre-filled (service, frequency, name, phone, email, ZIP, notes). **They press
-Send** and the lead arrives in the inbox above. The success screen tells them explicitly to press
-Send, because nothing is delivered until they do.
+The visitor completes both steps and presses *Request My Quote*; the page posts in the background and
+shows the thank-you screen. **Nothing else is required from them** — no mail app, no extra click.
 
-**Fallback chain baked into `main.js`:** silent endpoint post → mailto → on-screen error with the
-phone number. A local copy is also written to `localStorage.damaQuotes` (last 50) as a safety net,
-though only on the visitor's own device.
+#### One-time activation (do this once)
 
-#### Upgrading to silent delivery (recommended, Option A)
+The very first submission sends an **activation email** from FormSubmit to `mominaligmb@gmail.com`.
+Click the link inside it. Until you do, FormSubmit refuses messages — the page shows the phone
+number as a fallback rather than pretending success.
 
-`mailto` depends on the visitor having a mail app configured — some phone browsers have none, and
-the lead is lost. A form endpoint fixes that by posting in the background:
+Check the spam folder if it doesn't arrive within a few minutes.
 
-1. Create a free form at [formspree.io](https://formspree.io) (50 submissions/month free).
-2. Copy the form ID from `https://formspree.io/f/xxxxxxx`.
-3. Set it in `index.html`:
+#### What the email looks like
 
-```js
-window.DAMA_QUOTE_ENDPOINT = "https://formspree.io/f/xxxxxxx";
-```
+A table with every field, plus extras that make follow-up easier:
 
-That is the only change needed — the endpoint is preferred automatically and the success screen
-switches to "we'll be in touch" wording, since delivery no longer needs the visitor to press Send.
+| Field | Purpose |
+|---|---|
+| `name`, `email`, `phone`, `zip`, `service`, `frequency`, `notes` | the lead itself |
+| `_subject` | "New quote request — Jane Smith (60601)" |
+| `_replyto` | the customer's email — hit Reply and you're talking to them |
+| `_template: table` | readable layout instead of a raw dump |
+| `_captcha: false` | no captcha step for AJAX submissions |
+| `_honey` | spam honeypot, must stay empty |
 
-> **Note on the address:** `mominaligmb@gmail.com` is `gmail.com`, not `gamil.com`. The latter is a
-> real but unrelated domain that collects typo'd mail. Double-check before shipping.
+#### Known limits on the free tier
+
+- **~50 submissions/month**, then that day's mail is blocked until the quota resets.
+- A lead that arrives while unactivated (or over quota) is gone — FormSubmit queues nothing.
+
+For higher volume, swap in Formspree, Netlify Forms, or a Google Apps Script endpoint: the code
+handles any JSON endpoint, and only FormSubmit-specific meta fields are added conditionally
+(`IS_FORMSUBMIT` in `main.js`).
+
+> **Note on the address:** configured as `mominaligmb@gmail.com` — `gmail.com`, not `gamil.com`. The
+> latter is a real but unrelated domain that collects typo'd mail.
 
 
 ## Deploying to GitHub Pages
