@@ -119,6 +119,7 @@
   var modalTitle  = $('#quoteTitle');
   var modalSub    = $('#modalSub');
   var lastFocus   = null;
+  var hasEngaged  = false;   // set once the form is opened or a lead is sent
   /* Where leads go on a static host (GitHub Pages can't run server code).
      - window.DAMA_QUOTE_ENDPOINT: a Formspree/Basin/Zapier/Apps Script URL (best: silent + unlimited shape)
      - window.DAMA_QUOTE_EMAIL:    fallback — opens the visitor's mail app pre-filled with the lead
@@ -169,6 +170,7 @@
   }
 
   function openModal(service) {
+    hasEngaged = true;
     lastFocus = document.activeElement;
     modal.hidden = false;
     document.body.classList.add('modal-open');
@@ -416,6 +418,45 @@
         if (err) err.classList.add('is-visible');
       });
   });
+
+  /* ---------- Auto-open the quote form at 50% scroll ---------- */
+  (function () {
+    var AUTO_OPEN_AT = 0.5;      // 50% of the way down the page
+    var MIN_DELAY    = 2000;     // don't pounce the instant the page loads
+    var fired = false;
+    var armedAt = Date.now() + MIN_DELAY;
+    var prefersReducedMO = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function scrollProgress() {
+      var doc = document.documentElement;
+      var scrollable = (doc.scrollHeight || document.body.scrollHeight) - window.innerHeight;
+      if (scrollable <= 0) return 0;             // short page / very tall screen
+      return (window.scrollY || doc.scrollTop || 0) / scrollable;
+    }
+
+    function maybeOpen() {
+      if (fired || hasEngaged || !modal.hidden) return;   // already open or already engaged
+      if (Date.now() < armedAt) return;                   // respect the delay
+      if (scrollProgress() < AUTO_OPEN_AT) return;
+      fired = true;
+      window.removeEventListener('scroll', onScroll);
+      openModal();
+    }
+
+    var ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () {
+        ticking = false;
+        maybeOpen();
+      });
+    }
+
+    if (prefersReducedMO) return;   // respect reduced-motion users; they still have every CTA
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+  })();
 
   /* Clear step-1 errors as soon as a choice is made */
   $$('input[name="service"], input[name="frequency"]', form).forEach(function (input) {

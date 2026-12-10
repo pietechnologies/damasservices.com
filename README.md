@@ -11,7 +11,7 @@ index.html                       → the landing page (all sections, copy, SEO/s
 .github/workflows/pages.yml      → auto-deploy to GitHub Pages on push to main
 assets/css/styles.css            → design system + responsive layout
 assets/js/main.js                → 2-step form, modal, nav, scroll reveal, area search
-images/                          → 9 photos used across the page
+images/                          → 9 photos + brand logos (logo-mark.svg, logo-lockup.svg)
 ```
 
 No build step, no framework, no dependencies. Open `index.html` or deploy the folder to any static host (Netlify, Vercel, Cloudflare Pages, GitHub Pages, cPanel, S3).
@@ -40,6 +40,26 @@ Triggered by **15 different buttons** across the page (hero, service cards, CTA 
 Extras: progress bar and step dots, back button preserves answers, Escape/backdrop close, focus trap and focus restore, reopen resets cleanly.
 
 Clicking a service card's *Get a quote* pre-selects that service in step 1.
+
+### When the form opens
+
+The quote popup appears from 15 buttons across the page, **and automatically once the visitor scrolls
+halfway down**. The auto-open is deliberately restrained:
+
+- fires **once** per page view — never again after being dismissed
+- waits **2 seconds** after load, so it never pounces on arrival
+- stays silent if the visitor already opened the form (clicked any CTA)
+- is disabled for `prefers-reduced-motion` users
+- every CTA still works, so nothing depends on the popup
+
+Tune it in `assets/js/main.js`:
+
+```js
+var AUTO_OPEN_AT = 0.5;   // 0.5 = 50% of the page; 0.35 = earlier
+var MIN_DELAY    = 2000;  // ms to wait after load before it may fire
+```
+
+Set `AUTO_OPEN_AT` above `1` (e.g. `2`) to disable the auto-open and rely on the buttons only.
 
 ### Where do leads go?  (GitHub Pages = static hosting)
 
