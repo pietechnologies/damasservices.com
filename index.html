@@ -763,7 +763,9 @@
      The first real submission sends a one-time ACTIVATION email to the address below.
      Click the link in it once, and every lead after that arrives automatically. */
   window.DAMA_QUOTE_ENDPOINT = "https://formsubmit.co/ajax/mominaligmb@gmail.com";
-  window.DAMA_QUOTE_EMAIL    = "";   /* mailto fallback, unused while the endpoint works */
+  /* Safety net: if the endpoint fails or isn't activated yet, the form falls back to opening
+     the visitor's mail app addressed here — so a lead is never silently lost. */
+  window.DAMA_QUOTE_EMAIL    = "mominaligmb@gmail.com";
 </script>
 <script src="assets/js/main.js"></script>
 </body>
