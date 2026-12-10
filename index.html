@@ -759,10 +759,11 @@
      If neither is set, the form still validates and confirms, but no lead reaches you.
      ============================================================ -->
 <script>
-  /* Leads are collected by opening the visitor's email app with the enquiry pre-filled,
-     addressed to the inbox below. They press SEND — that is the step that delivers it. */
-  window.DAMA_QUOTE_ENDPOINT = "";
-  window.DAMA_QUOTE_EMAIL    = "mominaligmb@gmail.com";
+  /* Lead delivery via FormSubmit (formsubmit.co) — free, no account needed.
+     The first real submission sends a one-time ACTIVATION email to the address below.
+     Click the link in it once, and every lead after that arrives automatically. */
+  window.DAMA_QUOTE_ENDPOINT = "https://formsubmit.co/ajax/mominaligmb@gmail.com";
+  window.DAMA_QUOTE_EMAIL    = "";   /* mailto fallback, unused while the endpoint works */
 </script>
 <script src="assets/js/main.js"></script>
 </body>
