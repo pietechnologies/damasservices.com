@@ -71,7 +71,7 @@ No build step, no framework, no dependencies. Open `index.html` or deploy the fo
 
 Triggered by **15 different buttons** across the page (hero, service cards, CTA bands, footer, sticky mobile bar).
 
-- **Step 1** — what type of space (6 options) + how often (5 options). Validates before advancing.
+- **Step 1** — what type of space (6 options) + how often (6 options: one-time, weekly, 2–3×/week, daily, monthly, not sure). Validates before advancing.
 - **Step 2** — name, phone (auto-formats to `(312) 555-0123`), email, ZIP, optional notes. Field-level validation.
 - **Success** — personalized confirmation + click-to-call fallback.
 
