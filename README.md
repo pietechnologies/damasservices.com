@@ -2,6 +2,44 @@
 
 A fast, single-page lead-capture landing page for **Dama's Services**, a commercial cleaning and janitorial company serving Chicago and 44 suburbs.
 
+## Brand
+
+Colours and logo come from the artwork supplied by the business.
+
+### Palette
+
+| Token | Hex | Use |
+|---|---|---|
+| `--navy-900` | **#0F2953** | the brand colour: header, hero, footer, headings |
+| `--navy-950` | #071730 | deepest surface, scrims |
+| `--navy-800` / `-700` / `-600` | #153565 / #1D4278 / #2A5188 | elevated navy surfaces |
+| `--gold-400` | **#D3A636** | primary gold, sampled from the seal |
+| `--gold-300` | #DBB148 | gold highlight (ring, pillars) |
+| `--gold-600` | #B8902C | gold shadow / ring edge |
+| `--gold-200` | #E5C465 | light gold accent |
+
+The navy is the single brand colour the business specified. The golds are sampled pixel-for-pixel
+from the supplied PNG so the CSS and the logo never drift apart.
+
+### Logo files
+
+| File | Size | Use |
+|---|---|---|
+| `images/logo-emblem.png` | 512×512 | the gold seal alone — header mark, footer mark, favicon source |
+| `images/logo-lockup.png` | 680×580 | seal + "DAMA'S SERVICES" + "Operational solutions" |
+| `images/favicon-64.png` | 64×64 | favicon / apple-touch icon |
+
+All three are cut from the supplied artwork and keep its transparent background.
+
+> **Important:** the wordmark in the lockup is **white**. It only reads on navy, so the lockup must
+> never be placed on white. The header uses the emblem plus live HTML text for the wordmark — that
+> keeps it crisp at every size and lets the tagline scale with the viewport.
+
+### Typography
+
+- Display: Cormorant Garamond — echoes the engraved serif of the wordmark
+- UI, forms, buttons, nav, labels: Inter
+
 ## Files
 
 ```
