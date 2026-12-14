@@ -65,7 +65,7 @@ No build step, no framework, no dependencies. Open `index.html` or deploy the fo
 7. **Reviews** — 4 client testimonials from the live site
 8. **Service areas** — all 44 communities, grouped, with live search
 9. **FAQ** — 6 common questions (accordion)
-10. **Final CTA** + footer
+10. **Final CTA** + footer (5 columns: brand, services, company, **contact** — email, phone, website, Instagram — and quote CTA)
 
 ## The 2-step lead form
 

@@ -600,7 +600,7 @@ input, textarea, select { font: inherit; color: inherit; }
 /* ============ FOOTER ============ */
 .site-footer { background: var(--navy-950); color: rgba(214, 231, 243, .76); padding: 66px 0 0; }
 .footer-grid {
-  display: grid; grid-template-columns: 1.5fr .8fr .8fr 1fr; gap: 44px;
+  display: grid; grid-template-columns: 1.15fr .7fr .7fr 1.55fr 1fr; gap: 40px;
   padding-bottom: 46px;
 }
 .brand-light .brand-text strong { color: #fff; }
@@ -618,6 +618,9 @@ input, textarea, select { font: inherit; color: inherit; }
 }
 .footer-col a { font-size: 14.2px; color: rgba(214, 231, 243, .74); transition: color .18s ease; }
 .footer-col a:hover { color: var(--gold-300); }
+.footer-col .footer-contact { display: flex; align-items: center; gap: 9px; font-size: 13.2px; }
+.footer-contact svg { flex: none; color: var(--gold-400); }
+.footer-contact span { overflow-wrap: anywhere; }
 .footer-cta p { font-size: 13.8px; margin: 0 0 14px; }
 .footer-bottom {
   border-top: 1px solid rgba(255, 255, 255, .09);
