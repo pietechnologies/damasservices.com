@@ -200,12 +200,13 @@ input, textarea, select { font: inherit; color: inherit; }
   .brand-text small { font-size: 8px; letter-spacing: .08em; white-space: nowrap; }
 }
 
-.main-nav { display: flex; align-items: center; gap: 28px; }
+.main-nav { display: flex; align-items: center; gap: 24px; }
 .main-nav a {
   font-family: var(--font-body); font-size: 14.5px; font-weight: 500;
   color: rgba(232, 243, 251, .88); position: relative; padding: 6px 0;
   transition: color .18s ease;
   text-decoration: none;
+  white-space: nowrap;
 }
 .main-nav a::after {
   content: ""; position: absolute; left: 0; bottom: -3px; height: 2px; width: 0;
@@ -214,11 +215,12 @@ input, textarea, select { font: inherit; color: inherit; }
 .main-nav a:hover { color: #fff; }
 .main-nav a:hover::after { width: 100%; }
 
-.header-actions { display: flex; align-items: center; gap: 20px; }
+.header-actions { display: flex; align-items: center; gap: 18px; }
 .phone-link {
-  display: inline-flex; align-items: center; gap: 8px;
+  display: inline-flex; align-items: center; gap: 7px;
   font-family: var(--font-body); font-weight: 600; font-size: 14px;
   color: #fff; opacity: .95; text-decoration: none;
+  white-space: nowrap;
   transition: opacity .18s ease, color .18s ease;
 }
 .phone-link:hover { opacity: 1; color: var(--gold-300); }
@@ -848,7 +850,7 @@ input, textarea, select { font: inherit; color: inherit; }
 .reveal.is-visible { opacity: 1; transform: none; }
 
 /* ============ RESPONSIVE ============ */
-@media (max-width: 960px) {
+@media (max-width: 1100px) {
   .main-nav { display: none; }
   .nav-toggle { display: flex; }
   .mobile-nav.is-open { display: flex; }
