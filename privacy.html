@@ -185,6 +185,107 @@
   </a>
   <button class="mobile-cta-quote" data-open-quote>Get Free Quote</button>
 </div>
+<!-- ============ 2-STEP QUOTE MODAL ============ -->
+<div class="modal" id="quoteModal" hidden>
+  <div class="modal-backdrop" data-close-quote></div>
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="quoteTitle">
+    <button class="modal-close" type="button" aria-label="Close quote form" data-close-quote>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7l1.4-1.4L10.6 10.6l6.3-6.3z"/></svg>
+    </button>
+    <div class="modal-head">
+      <div class="modal-steps" aria-hidden="true">
+        <span class="modal-step is-active" data-step-dot="1">1</span>
+        <span class="modal-step-line"><span id="progressFill"></span></span>
+        <span class="modal-step" data-step-dot="2">2</span>
+      </div>
+      <p class="modal-kicker" id="modalKicker">Step 1 of 2 &middot; About 40 seconds</p>
+      <h2 id="quoteTitle">Get your free cleaning quote</h2>
+      <p class="modal-sub" id="modalSub">Tell us what needs cleaning — we'll follow up with pricing.</p>
+    </div>
+    <form class="quote-form" id="quoteForm" novalidate>
+      <div class="form-step" data-step="1">
+        <fieldset class="field-group">
+          <legend class="field-label">What type of space do you need cleaned?</legend>
+          <div class="choice-grid choice-grid-2">
+            <label class="choice"><input type="radio" name="service" value="Office Cleaning" required /><span>Office</span></label>
+            <label class="choice"><input type="radio" name="service" value="Janitorial Services" /><span>Janitorial</span></label>
+            <label class="choice"><input type="radio" name="service" value="Floor Stripping & Waxing" /><span>Floor Care</span></label>
+            <label class="choice"><input type="radio" name="service" value="School & Daycare Cleaning" /><span>School / Daycare</span></label>
+            <label class="choice"><input type="radio" name="service" value="Medical & Dental Offices" /><span>Medical / Dental</span></label>
+            <label class="choice"><input type="radio" name="service" value="Residential & Airbnb" /><span>Home / Rental</span></label>
+          </div>
+          <p class="field-error" data-error-for="service"></p>
+        </fieldset>
+        <fieldset class="field-group">
+          <legend class="field-label">How often do you need service?</legend>
+          <div class="choice-grid choice-grid-3">
+            <label class="choice"><input type="radio" name="frequency" value="One-time / deep clean" required /><span>One-time</span></label>
+            <label class="choice"><input type="radio" name="frequency" value="Weekly" /><span>Weekly</span></label>
+            <label class="choice"><input type="radio" name="frequency" value="2–3x per week" /><span>2–3&times;/wk</span></label>
+            <label class="choice"><input type="radio" name="frequency" value="Daily (Mon–Fri)" /><span>Daily</span></label>
+            <label class="choice"><input type="radio" name="frequency" value="Monthly" /><span>Monthly</span></label>
+            <label class="choice"><input type="radio" name="frequency" value="Not sure yet" /><span>Not sure</span></label>
+          </div>
+          <p class="field-error" data-error-for="frequency"></p>
+        </fieldset>
+        <button class="btn btn-primary btn-block btn-lg" type="button" id="toStep2">
+          Continue
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13 5l7 7-7 7-1.4-1.4 4.6-4.6H4v-2h12.2L11.6 6.4 13 5z"/></svg>
+        </button>
+        <p class="form-fineprint">No obligation. We never share your information.</p>
+      </div>
+      <div class="form-step" data-step="2" hidden>
+        <label class="field">
+          <span class="field-label">Full name</span>
+          <input type="text" name="name" id="qName" autocomplete="name" placeholder="Jane Smith" required />
+          <span class="field-error" data-error-for="name"></span>
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Phone</span>
+            <input type="tel" name="phone" id="qPhone" autocomplete="tel" placeholder="(312) 555-0123" required />
+            <span class="field-error" data-error-for="phone"></span>
+          </label>
+          <label class="field">
+            <span class="field-label">ZIP code</span>
+            <input type="text" name="zip" id="qZip" inputmode="numeric" autocomplete="postal-code" placeholder="60521" maxlength="5" required />
+            <span class="field-error" data-error-for="zip"></span>
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">Email</span>
+          <input type="email" name="email" id="qEmail" autocomplete="email" placeholder="jane@company.com" required />
+          <span class="field-error" data-error-for="email"></span>
+        </label>
+        <label class="field">
+          <span class="field-label">Anything we should know? <small>(optional)</small></span>
+          <textarea name="notes" id="qNotes" rows="2" placeholder="Square footage, preferred days, building access…"></textarea>
+        </label>
+        <div class="form-actions">
+          <button class="btn btn-ghost btn-lg" type="button" id="backToStep1">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M11 5 4 12l7 7 1.4-1.4L7.8 13H20v-2H7.8l4.6-4.6L11 5z"/></svg>
+            Back
+          </button>
+          <button class="btn btn-primary btn-lg" type="submit" id="submitQuote">
+            Request My Quote
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13 5l7 7-7 7-1.4-1.4 4.6-4.6H4v-2h12.2L11.6 6.4 13 5z"/></svg>
+          </button>
+        </div>
+        <p class="form-fineprint">By submitting, you agree to be contacted about your quote. No spam, ever.</p>
+      </div>
+      <div class="form-step form-success" data-step="success" hidden>
+        <div class="success-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="34" height="34"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+        </div>
+        <h3>Request received!</h3>
+        <p id="successMsg">Thanks — we'll reach out shortly to schedule your free walkthrough. Need us sooner?</p>
+        <a class="btn btn-primary btn-block btn-lg" href="tel:+17743016916">Call (774) 301-6916</a>
+        <button class="btn btn-ghost btn-block" type="button" data-close-quote>Close</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
   window.DAMA_QUOTE_ENDPOINT = "https://formsubmit.co/ajax/mominaligmb@gmail.com";
   window.DAMA_QUOTE_EMAIL    = "mominaligmb@gmail.com";

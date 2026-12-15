@@ -1138,3 +1138,87 @@ input, textarea, select { font: inherit; color: inherit; }
   .service-table-row { grid-template-columns: 1fr; gap: 8px; }
   .service-table-label { font-size: 15px; }
 }
+
+/* ============ PAGE HERO IMAGES ============ */
+.page-hero-image {
+  margin-top: 40px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+.page-hero-image img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  max-height: 500px;
+}
+
+/* Fix text contrast issues */
+.page-hero h1,
+.page-hero .page-hero-sub {
+  color: white;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.page-hero .eyebrow {
+  color: var(--gold-300);
+}
+
+/* Ensure all text has proper contrast */
+.section h2,
+.section-head h2 {
+  color: var(--navy-900);
+}
+
+.section p,
+.legal-content p,
+.about-content p {
+  color: var(--body);
+}
+
+/* Fix service detail text colors */
+.service-detail h3 {
+  color: var(--navy-900);
+}
+
+.service-detail li {
+  color: var(--body);
+}
+
+/* Fix industry detail text */
+.industry-detail h3 {
+  color: var(--navy-900);
+}
+
+.industry-detail p {
+  color: var(--body);
+}
+
+/* Fix about page text */
+.about-card h3 {
+  color: var(--navy-900);
+}
+
+.about-card p {
+  color: var(--body);
+}
+
+/* Fix legal page text */
+.legal-page h1,
+.legal-content h2 {
+  color: var(--navy-900);
+}
+
+.legal-date {
+  color: var(--muted);
+}
+
+/* Ensure feature grid text is visible */
+.feature h3 {
+  color: var(--navy-900);
+}
+
+.feature p {
+  color: var(--body);
+}
