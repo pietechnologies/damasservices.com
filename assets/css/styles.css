@@ -372,7 +372,7 @@ input, textarea, select { font: inherit; color: inherit; }
 
 /* ============ SERVICES ============ */
 .service-grid {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px;
 }
 .service-card {
   background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg);
